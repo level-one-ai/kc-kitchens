@@ -10,21 +10,21 @@
   /* ---------- loading screen (first visit to the home page) and page changes ---------- */
   var loader = $('#loader');
 
-  // the counter: three rolling digit columns (reference video), driven by real loading but never under 1.8s
+  // the counter: 001 to 100, one number at a time, smoothly. It holds at 90 until the page has loaded,
+  // and never runs faster than 1.9s.
   function counter(el, done) {
-    el.innerHTML = [0, 1, 2].map(function () { var c = '<span class="col">'; for (var d = 0; d <= 9; d++) c += '<span>' + d + '</span>'; return c + '</span>'; }).join('');
-    var cols = $$('.col', el), bar = $('.ld-bar', loader), t0 = performance.now(), MIN = reduce ? 200 : 1800, shown = 0, loaded = document.readyState === 'complete';
+    var bar = $('.ld-bar', loader), t0 = performance.now(), MIN = reduce ? 200 : 2200, loaded = document.readyState === 'complete', n = 0;
     if (!loaded) addEventListener('load', function () { loaded = true; });
     setTimeout(function () { loaded = true; }, 5000); // never hold the page longer than this
     (function step(t) {
-      var time = Math.min(1, (t - t0) / MIN);
-      var target = loaded ? time : Math.min(time, 0.9); // wait at 90 until the page has loaded
-      shown += (target - shown) * 0.12;
-      if (target === 1 && 1 - shown < 0.004) shown = 1;
-      var n = Math.round(shown * 100), s = ('00' + n).slice(-3);
-      cols.forEach(function (c, i) { c.style.transform = 'translateY(' + (-Number(s[i]) * 10) + '%)'; });
-      bar.style.setProperty('--p', shown);
-      if (shown < 1) requestAnimationFrame(step); else setTimeout(done, 650);
+      var p = Math.min(1, (t - t0) / MIN);
+      var target = Math.max(1, Math.round(p * 100)); // an even count, so every number shows
+      if (!loaded) target = Math.min(target, 90);
+      if (n < target) n += 1;
+      if (n > 100) n = 100;
+      el.textContent = ('00' + n).slice(-3);
+      bar.style.setProperty('--p', n / 100);
+      if (n < 100) requestAnimationFrame(step); else setTimeout(done, 550);
     })(t0);
   }
 
@@ -152,38 +152,61 @@
   addEventListener('resize', onScroll);
   frame();
 
-  /* ---------- carousels ---------- */
+  /* ---------- carousels: drift on their own, like a marquee; arrows, swipe and drag still work ---------- */
   $$('.carousel').forEach(function (car) {
     var track = $('.car-track', car), prev = $('.prev', car), next = $('.next', car), bar = $('.car-progress', car), cnt = $('.car-count', car);
     var slides = [].slice.call(track.children), total = slides.length;
-    var step = function () { return slides[0] ? slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 16) : track.clientWidth; };
-    function update() {
-      var max = track.scrollWidth - track.clientWidth, x = track.scrollLeft;
-      var idx = Math.min(total, Math.round(x / step()) + 1);
+    // a second set of the photos after the first, so the drift loops without a jump
+    slides.forEach(function (s) { var c = s.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('href'); if (c.tagName === 'A') c.setAttribute('tabindex', '-1'); track.appendChild(c); });
+    $$('.zoomable', track).forEach(bindZoom);
+    var gap = function () { return parseFloat(getComputedStyle(track).columnGap) || 16; };
+    var step = function () { return slides[0].getBoundingClientRect().width + gap(); };
+    var half = function () { return slides.length * step(); };
+    var x = 0, paused = 0, visible = true, last = performance.now(), SPEED = 34; // pixels per second
+    function wrap() { var hw = half(); if (x >= hw) x -= hw; if (x < 0) x += hw; }
+    function show() {
+      wrap();
+      track.scrollLeft = x;
+      var idx = (Math.floor((x + step() * 0.5) / step()) % total) + 1;
       if (cnt) cnt.textContent = ('0' + idx).slice(-2) + ' / ' + ('0' + total).slice(-2);
-      if (bar) bar.style.setProperty('--p', max > 0 ? Math.max(0.06, (x + track.clientWidth) / track.scrollWidth) : 1);
-      if (prev) prev.disabled = x < 4;
-      if (next) next.disabled = x > max - 4;
+      if (bar) bar.style.setProperty('--p', Math.max(0.04, ((x % half()) + step()) / half()));
     }
-    prev && prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    next && next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-    track.addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
-    addEventListener('resize', update);
-    // drag with a mouse (touch scrolls natively)
+    function tick(t) {
+      var dt = Math.min(64, t - last); last = t;
+      if (!reduce && visible && performance.now() > paused) { x += SPEED * dt / 1000; show(); }
+      requestAnimationFrame(tick);
+    }
+    var hold = function (ms) { paused = performance.now() + (ms || 2500); };
+    // arrows glide one photo along
+    function glide(dir) {
+      hold(4000);
+      var from = x, to = Math.round((x + dir * step()) / step()) * step(), t0 = performance.now();
+      (function g(t) { var p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 3); x = from + (to - from) * e; show(); if (p < 1) requestAnimationFrame(g); })(t0);
+    }
+    prev && prev.addEventListener('click', function () { glide(-1); });
+    next && next.addEventListener('click', function () { glide(1); });
+    // hover or touch pauses it; swiping on a phone moves it
+    car.addEventListener('mouseenter', function () { paused = Infinity; });
+    car.addEventListener('mouseleave', function () { hold(600); });
+    track.addEventListener('scroll', function () { if (Math.abs(track.scrollLeft - x) > 2) { x = track.scrollLeft; hold(3000); show(); } }, { passive: true });
+    track.addEventListener('touchstart', function () { hold(4000); }, { passive: true });
     var down = false, sx = 0, sl = 0, moved = 0;
-    track.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = 0; sx = e.clientX; sl = track.scrollLeft; });
-    addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; moved = Math.abs(d); if (moved > 4) track.classList.add('dragging'); track.scrollLeft = sl - d; });
-    addEventListener('pointerup', function () { if (!down) return; down = false; track.classList.remove('dragging'); if (moved > 4) { var i = Math.round(track.scrollLeft / step()); track.scrollTo({ left: i * step(), behavior: 'smooth' }); } });
-    track.addEventListener('click', function (e) { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
-    track.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') next && next.click(); if (e.key === 'ArrowLeft') prev && prev.click(); });
-    update();
+    track.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = 0; sx = e.clientX; sl = x; });
+    addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; moved = Math.abs(d); if (moved > 4) track.classList.add('dragging'); x = sl - d; show(); });
+    addEventListener('pointerup', function () { if (!down) return; down = false; track.classList.remove('dragging'); });
+    track.addEventListener('click', function (e) { if (moved > 4) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    track.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') glide(1); if (e.key === 'ArrowLeft') glide(-1); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(car);
+    show();
+    requestAnimationFrame(tick);
   });
 
   /* ---------- gallery lightbox ---------- */
+  function bindZoom(f) {
+    if (f._z) return; f._z = 1;
+    f.addEventListener('click', function () { var i = $('img', f), lb = $('.lightbox'); $('img', lb).src = i.currentSrc || i.src; $('img', lb).alt = i.alt; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); });
+  }
   var lb = $('.lightbox');
-  $$('.zoomable').forEach(function (f) {
-    f.addEventListener('click', function () { var i = $('img', f); $('img', lb).src = i.currentSrc || i.src; $('img', lb).alt = i.alt; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); });
-  });
   lb && lb.addEventListener('click', function () { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb) lb.classList.remove('on'); });
 

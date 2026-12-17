@@ -59,7 +59,7 @@ ${home ? `<link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="
 <body>
 <div id="loader" aria-hidden="true">
   <div class="ld-sheet"></div>
-  <div class="ld-box"><div class="ld-mark"></div><div class="ld-name">Kitchens &amp; Bathrooms</div><div class="ld-count" aria-hidden="true"></div><div class="ld-bar"><i></i></div></div>
+  <div class="ld-box"><div class="ld-mark"></div><div class="ld-name">Kitchens &amp; Bathrooms</div><div class="ld-count" aria-hidden="true">001</div><div class="ld-bar"><i></i></div></div>
 </div>
 <header class="head" id="head">
   <div class="wrap">
@@ -245,8 +245,7 @@ ${reviews.length ? `<section class="pad" data-section style="padding-top:0">
     <div class="row-head"><div>${lines(['Kind', '<em>words</em>'], 'h2', 'h2 split-title', ' data-scrub')}</div><a class="arrow-link" href="testimonials.html">All testimonials ${arrow}</a></div>
     <div class="quotes">${quoteList(reviews.filter((r) => r.text.length < 330).slice(0, 3))}</div>
   </div>
-</section>
-<div class="marquee" aria-hidden="true"><div class="marquee-track">${[...reviews, ...reviews].map((r) => `<span>${esc(r.name)}</span>`).join('')}</div></div>` : ''}
+</section>` : ''}
 
 <section class="pad-s"><div class="wrap"><div class="badges"><p class="label">Recommended by</p>${['trustmark', 'which', 'fairtrade'].filter((b) => existsSync(`src/img/badges/${b}.png`)).map((b) => `<img src="img/badges/${b}.png" alt="${b === 'which' ? 'Which?' : b[0].toUpperCase() + b.slice(1)}" height="56" loading="lazy">`).join('')}</div></div></section>
 ${cta()}`,
