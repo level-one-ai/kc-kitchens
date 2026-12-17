@@ -1,0 +1,171 @@
+{
+  "home": [
+    {
+      "src": "img/site/main-page-bathroom.webp",
+      "w": 960,
+      "h": 400,
+      "from": "http://www.kc-kitchens.com/sites/default/files/slideshow_homepage/main%20page%20bathroom.jpg"
+    },
+    {
+      "src": "img/site/kitchen1.webp",
+      "w": 960,
+      "h": 400,
+      "from": "http://www.kc-kitchens.com/sites/default/files/slideshow_homepage/kitchen1.png"
+    },
+    {
+      "src": "img/site/kitchen2.webp",
+      "w": 960,
+      "h": 400,
+      "from": "http://www.kc-kitchens.com/sites/default/files/slideshow_homepage/kitchen2.png"
+    },
+    {
+      "src": "img/site/bathroom.webp",
+      "w": 960,
+      "h": 400,
+      "from": "http://www.kc-kitchens.com/sites/default/files/slideshow_homepage/bathroom.png"
+    }
+  ],
+  "kitchens": [
+    {
+      "src": "img/site/1.webp",
+      "w": 858,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/1.png"
+    },
+    {
+      "src": "img/site/2.webp",
+      "w": 860,
+      "h": 572,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/2.png"
+    },
+    {
+      "src": "img/site/3.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/3.png"
+    },
+    {
+      "src": "img/site/4.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/4.png"
+    },
+    {
+      "src": "img/site/5.webp",
+      "w": 860,
+      "h": 571,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/5.png"
+    },
+    {
+      "src": "img/site/6.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/6.png"
+    },
+    {
+      "src": "img/site/7.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/7.png"
+    },
+    {
+      "src": "img/site/trad1.webp",
+      "w": 860,
+      "h": 517,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/trad1.png"
+    },
+    {
+      "src": "img/site/trad2.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/trad2.png"
+    },
+    {
+      "src": "img/site/trad3.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/trad3.png"
+    },
+    {
+      "src": "img/site/trad4.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/trad4.png"
+    }
+  ],
+  "doors": [],
+  "bathrooms": [
+    {
+      "src": "img/site/1-0.webp",
+      "w": 860,
+      "h": 551,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/1_0.png"
+    },
+    {
+      "src": "img/site/cypress-main.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/CYPRESS%20MAIN.jpg"
+    },
+    {
+      "src": "img/site/kanuka-roomset-cloakroom-tap-update.webp",
+      "w": 434,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/Kanuka%20roomset%20cloakroom%20TAP%20UPDATE.jpg"
+    },
+    {
+      "src": "img/site/microspace-ensuite-roomset.webp",
+      "w": 450,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/Microspace%20EnSuite%20Roomset.jpg"
+    },
+    {
+      "src": "img/site/6-0.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/6_0.png"
+    },
+    {
+      "src": "img/site/senator-bathroom-main.webp",
+      "w": 870,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/Senator%20bathroom%20MAIN.jpg"
+    },
+    {
+      "src": "img/site/bat1.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/bat1.png"
+    },
+    {
+      "src": "img/site/bat2.webp",
+      "w": 860,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/bat2.png"
+    },
+    {
+      "src": "img/site/thyme-roomset.webp",
+      "w": 870,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/Thyme%20Roomset.jpg"
+    },
+    {
+      "src": "img/site/fresco-grey-drift-main.webp",
+      "w": 870,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/FRESCO%20GREY%20DRIFT%20MAIN.jpg"
+    },
+    {
+      "src": "img/site/fresco-saving-bathroom-main.webp",
+      "w": 570,
+      "h": 570,
+      "from": "https://www.kc-kitchens.com/sites/default/files/Gallery%20Images/FRESCO%20saving%20bathroom%20main.jpg"
+    }
+  ],
+  "services": [],
+  "about": [],
+  "testimonials": [],
+  "enquiries": [],
+  "terms": [],
+  "privacy": []
+}
