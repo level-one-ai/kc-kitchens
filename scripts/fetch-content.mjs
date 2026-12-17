@@ -70,6 +70,7 @@ async function save(url) {
 for (const [key, path] of Object.entries(PAGES)) {
   const html = await (await get(BASE + path)).text();
   await writeFile(`content/raw/${key}.html`, html);
+  console.log(`${key}: ${html.length} bytes: ${html.replace(/\s+/g, ' ').slice(0, 300)}`);
   const urls = new Set();
   for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:jpe?g|png|webp)(?:\?[^"]*)?)"/gi)) {
     const u = original(abs(m[1]));
@@ -87,7 +88,7 @@ for (const [key, path] of Object.entries(PAGES)) {
 await mkdir('src/img/badges', { recursive: true });
 for (const [k, p] of Object.entries(BADGES)) {
   const r = await get(BASE + p).catch(() => null);
-  if (r) await sharp(Buffer.from(await r.arrayBuffer())).resize({ height: 160, withoutEnlargement: true }).png().toFile(`src/img/badges/${k}.png`);
+  if (r) await sharp(Buffer.from(await r.arrayBuffer())).resize({ height: 160, withoutEnlargement: true }).png().toFile(`src/img/badges/${k}.png`).catch((e) => console.log(`badge ${k}: ${e.message.slice(0, 80)}`));
 }
 
 await writeFile('content/images.json', JSON.stringify(images, null, 2));
