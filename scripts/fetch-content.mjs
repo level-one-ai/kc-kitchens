@@ -18,6 +18,8 @@ const PAGES = {
   about: '/about-us',
   testimonials: '/testimonials',
   enquiries: '/enquiries',
+  terms: '/terms-conditions',
+  privacy: '/privacy-policy',
 };
 const SKIP = /logo\.png|fairtrade|trustmark|which\(|which%28|\/icons?\//i;
 const BADGES = { fairtrade: '/sites/default/files/images/fairtrade(1).png', trustmark: '/sites/default/files/images/trustmark(1).png', which: '/sites/default/files/images/which(1).png' };
@@ -25,11 +27,19 @@ const BADGES = { fairtrade: '/sites/default/files/images/fairtrade(1).png', trus
 await mkdir('src/img/site', { recursive: true });
 await mkdir('content/raw', { recursive: true });
 
+// curl rather than fetch: the old site's server trips up Node's fetch (https, then plain http).
+import { execFileSync } from 'node:child_process';
 const get = async (url) => {
-  for (let i = 0; i < 3; i++) {
-    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (KC site rebuild)' } }).catch(() => null);
-    if (r?.ok) return r;
-    await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
+  for (const u of [url, url.replace(/^https:/, 'http:')]) {
+    for (let i = 0; i < 3; i++) {
+      try {
+        const buf = execFileSync('curl', ['-sSL', '--fail', '--max-time', '40', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36', u], { maxBuffer: 64 * 1024 * 1024 });
+        return { ok: true, text: async () => buf.toString('utf8'), arrayBuffer: async () => buf };
+      } catch (e) {
+        console.log(`retry ${u}: ${String(e.stderr ?? e.message).trim().slice(0, 160)}`);
+        await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
+      }
+    }
   }
   throw new Error(`Could not fetch ${url}`);
 };
