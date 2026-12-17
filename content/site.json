@@ -1,0 +1,16 @@
+{
+  "name": "KC Kitchens & Bathrooms",
+  "short": "KC Kitchens",
+  "leadId": "22c2976a-d647-44de-bf4d-c64d69033651",
+  "source": "https://www.kc-kitchens.com",
+  "phone": "0131 654 9736",
+  "phoneIntl": "+441316549736",
+  "email": "ricky@kckitchens.net",
+  "contact": "Ricky",
+  "address": ["Unit 2, 101 High Street", "Bonnyrigg", "Midlothian", "EH19 2ET"],
+  "areas": "Edinburgh, Midlothian and East Lothian",
+  "since": 2000,
+  "facebook": "https://www.facebook.com/pages/KC-Kitchens-Bonnyrigg/840014656009239",
+  "twitter": "https://twitter.com/KC_Kitchens",
+  "formEndpoint": ""
+}

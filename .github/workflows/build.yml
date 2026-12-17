@@ -1,0 +1,39 @@
+name: Build and send to HQ
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Copy the photos and testimonials from kc-kitchens.com again
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save sharp@0.33
+      - name: Copy photos and testimonials from their current website (first run, or when asked)
+        if: ${{ hashFiles('content/images.json') == '' || inputs.refresh }}
+        run: |
+          node scripts/fetch-content.mjs
+          git config user.name "kc-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add content src/img
+          git commit -m "Photos and testimonials from kc-kitchens.com [skip ci]" || echo "nothing new"
+          git push
+      - name: Build
+        if: ${{ hashFiles('scripts/build.mjs') != '' }}
+        run: node scripts/build.mjs
+      - name: Send to HQ
+        if: ${{ hashFiles('scripts/build.mjs') != '' }}
+        env:
+          SITES_DEPLOY_KEY: ${{ secrets.SITES_DEPLOY_KEY }}
+        run: node scripts/deploy-hq.mjs
