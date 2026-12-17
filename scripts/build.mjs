@@ -58,12 +58,12 @@ ${home ? `<link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="
 </head>
 <body>
 <div id="loader" aria-hidden="true">
-  <div class="ld-half ld-a"></div><div class="ld-half ld-b"></div><div class="ld-line"></div>
+  <div class="ld-sheet"></div>
   <div class="ld-box"><div class="ld-mark"></div><div class="ld-name">Kitchens &amp; Bathrooms</div><div class="ld-count" aria-hidden="true"></div><div class="ld-bar"><i></i></div></div>
 </div>
 <header class="head" id="head">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="${esc(site.name)}, home"><i class="mark"></i><span class="wordmark">KC <span>/ Kitchens &amp; Bathrooms</span></span></a>
+    <a class="brand" href="index.html" aria-label="${esc(site.name)}, home"><i class="mark"></i><span class="wordmark">Kitchens &amp; Bathrooms</span></a>
     <nav class="nav" aria-label="Main">${nav}</nav>
     <a class="head-call" href="tel:${site.phoneIntl}">${site.phone}</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
@@ -84,7 +84,7 @@ function footer() {
   return `<footer class="foot">
   <div class="wrap">
     <div class="foot-top">
-      <div><a class="brand" href="index.html"><i class="mark"></i><span class="wordmark">KC <span>/ Kitchens &amp; Bathrooms</span></span></a>
+      <div><a class="brand" href="index.html"><i class="mark"></i><span class="wordmark">Kitchens &amp; Bathrooms</span></a>
         <p class="lede" style="margin-top:20px;font-size:15px">A family-run kitchen and bathroom company in Bonnyrigg, designing and fitting across ${esc(site.areas)} since ${site.since}.</p></div>
       <div><h4 class="label">Visit</h4><ul>${site.address.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>
       <div><h4 class="label">Talk to Ricky</h4><ul><li><a href="tel:${site.phoneIntl}">${site.phone}</a></li><li><a href="mailto:${site.email}">${site.email}</a></li><li><a href="${site.facebook}" rel="noopener" target="_blank">Facebook</a></li><li><a href="${site.twitter}" rel="noopener" target="_blank">Twitter</a></li></ul></div>
@@ -121,11 +121,16 @@ const pageHero = ({ label, title, intro, image, alt }) => `
 </section>
 ${image ? `<div class="wrap"><div class="page-media reveal-img" data-reveal><div data-parallax="0.1" style="height:100%">${img(image, alt, { sizes: '100vw', eager: true })}</div></div></div>` : ''}`;
 
+const navBtns = `<button class="car-btn prev" aria-label="Previous">${arrow}</button><button class="car-btn next" aria-label="Next">${arrow}</button>`;
+const carousel = (slides, label) => `<div class="carousel" role="region" aria-label="${esc(label)}">
+  <div class="car-track bleed-right" tabindex="0">${slides}</div>
+  <div class="car-foot"><span class="car-count">01 / 01</span><span class="car-progress"><i></i></span>${navBtns}</div>
+</div>`;
+const photoSlides = (list, label, cls = '') => list.map((i, k) => `<figure class="slide zoomable ${cls}">${'<div class="ph">' + img(i, `${label} ${k + 1}`) + '</div>'}</figure>`).join('');
+
 const gallery = (list, label) =>
   list.length
-    ? `<section class="pad"><div class="wrap"><div class="row-head"><p class="label">${label}</p><p class="label">Tap a photo to see it larger</p></div><div class="gallery">${list
-        .map((i) => `<figure data-rise>${img(i, label)}</figure>`)
-        .join('')}</div></div></section>`
+    ? `<section class="pad" data-section><div class="wrap"><div class="row-head"><p class="label">${label}</p><p class="label">Swipe or use the arrows · tap to enlarge</p></div>${carousel(photoSlides(list, label), label)}</div></section>`
     : '';
 
 const why = `<ul class="ticks">
@@ -169,8 +174,7 @@ pages['index.html'] = {
   <div class="hero-media" data-parallax="0.18">${img(HERO, 'A calm bathroom with a sunken bath, oak floor and a lake view', { eager: true, sizes: '100vw' })}</div>
   <div class="hero-copy wrap">
     ${lines(['Spaces', 'made for', '<em>living.</em>'], 'h1', 'display')}
-    <p class="label sub fade">Kitchens and bathrooms, designed and fitted<br>in Edinburgh and the Lothians since ${site.since}</p>
-    <div class="fade"><a class="arrow-link" href="kitchens.html">View our work ${arrow}</a></div>
+    <div class="hero-card fade"><p class="sub">Kitchens and bathrooms, designed and fitted in Edinburgh and the Lothians since ${site.since}.</p><a class="arrow-link" href="kitchens.html">View our work ${arrow}</a></div>
   </div>
   <div class="hero-foot fade"><div class="wrap"><span class="scroll-cue label"><i></i>Scroll</span></div></div>
 </section>
@@ -178,10 +182,7 @@ pages['index.html'] = {
 <section class="pad" data-section>
   <div class="wrap">
     <div class="row-head"><p class="label">Featured work</p><a class="arrow-link" href="kitchens.html">All projects ${arrow}</a></div>
-    <div class="cards">
-      <a class="card" href="kitchens.html" data-rise><div class="ph reveal-img" data-reveal>${img(pick('trad2'), 'A white shaker kitchen with a dark island and bar stools')}</div><div class="meta"><div><h3 class="h3">Shaker Kitchen</h3><p class="label">Design &amp; installation</p></div>${arrow}</div></a>
-      <a class="card" href="bathrooms.html" data-rise><div class="ph reveal-img" data-reveal>${img(pick('bat2'), 'A freestanding bath in a panelled bathroom')}</div><div class="meta"><div><h3 class="h3">Freestanding Bath</h3><p class="label">Bathroom design</p></div>${arrow}</div></a>
-      <a class="card" href="doors-and-worktops.html" data-rise><div class="ph reveal-img" data-reveal>${img(pick('5'), 'A curved dark island with an oak floor')}</div><div class="meta"><div><h3 class="h3">Island Kitchen</h3><p class="label">Doors &amp; worktops</p></div>${arrow}</div></a>
+    <div data-rise>${carousel(`<a class="slide card" href="kitchens.html"><div class="ph">${img(pick('trad2'), 'A white shaker kitchen with a dark island and bar stools')}</div><div class="meta"><div><h3 class="h3">Shaker Kitchen</h3><p class="label">Kitchen design &amp; installation</p></div>${arrow}</div></a><a class="slide card" href="bathrooms.html"><div class="ph">${img(pick('bat2'), 'A freestanding bath in a panelled bathroom')}</div><div class="meta"><div><h3 class="h3">Freestanding Bath</h3><p class="label">Bathroom design</p></div>${arrow}</div></a><a class="slide card" href="doors-and-worktops.html"><div class="ph">${img(pick('5'), 'A curved dark island with an oak floor')}</div><div class="meta"><div><h3 class="h3">Island Kitchen</h3><p class="label">Doors &amp; worktops</p></div>${arrow}</div></a><a class="slide card" href="bathrooms.html"><div class="ph">${img(pick('fresco-grey-drift-main'), 'A grey bathroom with a corner shower')}</div><div class="meta"><div><h3 class="h3">Family Bathroom</h3><p class="label">Bathroom design</p></div>${arrow}</div></a><a class="slide card" href="kitchens.html"><div class="ph">${img(pick('trad4'), 'A cream kitchen with an island and pendant lights')}</div><div class="meta"><div><h3 class="h3">Classic Cream Kitchen</h3><p class="label">Kitchen design &amp; installation</p></div>${arrow}</div></a><a class="slide card" href="bathrooms.html"><div class="ph">${img(pick('cypress-main'), 'A bathroom with a patterned feature wall')}</div><div class="meta"><div><h3 class="h3">Patterned Bathroom</h3><p class="label">Bathroom design</p></div>${arrow}</div></a>`, 'Featured work')}</div>
     </div>
   </div>
 </section>
@@ -303,7 +304,7 @@ pages['doors-and-worktops.html'] = {
     </div>
   </div>
 </section>
-<section class="pad-s" data-section style="padding-top:0"><div class="wrap"><div class="cards">${['trad3', '7', '1'].map((n, k) => `<div class="card" data-rise><div class="ph reveal-img" data-reveal>${img(pick(n), 'Kitchen doors and worktops')}</div><div class="meta"><p class="label">${['Painted shaker', 'Gloss and stone', 'Handleless'][k]}</p></div></div>`).join('')}</div></div></section>
+<section class="pad-s" data-section style="padding-top:0"><div class="wrap"><div class="row-head"><p class="label">New doors and worktops</p></div>${carousel(photoSlides(['trad3', '7', '1', 'trad1', '3', '6'].map(pick), 'Kitchen doors and worktops'), 'Doors and worktops')}</div></section>
 <section class="pad" data-section><div class="wrap two"><div><p class="label">Why choose us</p></div><div>${why}</div></div></section>
 ${cta()}`,
 };
