@@ -93,23 +93,21 @@ for (const [k, p] of Object.entries(BADGES)) {
 
 await writeFile('content/images.json', JSON.stringify(images, null, 2));
 
-// Testimonials: each one is a block of text followed by the customer's name (and sometimes a date).
+// Testimonials: their site lists each one as a row with "Name - Date" as the title and the words below.
 const raw = (await import('node:fs')).readFileSync('content/raw/testimonials.html', 'utf8');
-const main = raw.match(/<div[^>]+class="[^"]*(?:field-name-body|field--name-body|node__content|region-content)[^"]*"[^>]*>([\s\S]*?)<\/(?:article|section)>/i)?.[1] ?? raw;
-const text = (h) => h.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&pound;/g, '£').replace(/[ \t]+/g, ' ').trim();
-const paras = [...main.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => text(m[1])).filter(Boolean);
-const NAME = /^(?:-\s*)?((?:Mr|Mrs|Ms|Miss|Dr|The|W\.|[A-Z][a-z]+)[^.!?]{0,60}?)(?:[,\s]+((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s*\d{4}))?$/;
-const testimonials = [];
-let buf = [];
-for (const p of paras) {
-  const lines = p.split('\n').map((l) => l.trim()).filter(Boolean);
-  const last = lines[lines.length - 1] ?? '';
-  const sig = last.length < 70 && NAME.exec(last);
-  if (sig && (buf.length || lines.length > 1)) {
-    const body = [...buf, ...lines.slice(0, -1)].join('\n').trim();
-    if (body.length > 40) testimonials.push({ text: body.replace(/^["']|["']$/g, ''), name: sig[1].replace(/[,\s]+$/, ''), date: sig[2] ?? '' });
-    buf = [];
-  } else buf.push(...lines);
+await writeFile('content/testimonials.json', JSON.stringify(parseTestimonials(raw), null, 2));
+
+export function parseTestimonials(html) {
+  const text = (h) => h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&pound;/g, '£').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const rows = html.split(/<div class="views-row\b/).slice(1);
+  const out = [];
+  for (const r of rows) {
+    const title = text(r.match(/views-field-title[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] ?? '');
+    const body = text(r.match(/views-field-body[\s\S]*?<(?:p|div) class="field-content">([\s\S]*?)<\/div>\s*<\/div>/)?.[1] ?? '');
+    if (!body || !title || /quotation|quote|contact/i.test(title)) continue;
+    const [name, date] = title.split(/\s+-\s+/);
+    out.push({ name: (name ?? '').trim(), date: (date ?? '').trim(), text: body });
+  }
+  console.log(`testimonials: ${out.length}`);
+  return out;
 }
-await writeFile('content/testimonials.json', JSON.stringify(testimonials, null, 2));
-console.log(`testimonials: ${testimonials.length}`);
