@@ -1,11 +1,16 @@
 name: Build and send to HQ
+# One repository for every client website. Each folder with a content/site.json is one site:
+# it is built and sent to Level One HQ (shown at the company's link and in HQ's Websites section).
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      site:
+        description: Only this folder (leave empty for every site)
+        required: false
       refresh:
-        description: Copy the photos and testimonials from kc-kitchens.com again
+        description: Copy the photos and testimonials from the client's current website again
         type: boolean
         default: false
 permissions:
@@ -20,20 +25,27 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save sharp@0.33
-      - name: Copy photos and testimonials from their current website (first run, or when asked)
-        if: ${{ hashFiles('content/images.json') == '' || hashFiles('content/raw/terms.html') == '' || inputs.refresh }}
-        run: |
-          node scripts/fetch-content.mjs
-          git config user.name "kc-site-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add content src/img
-          git commit -m "Photos and testimonials from kc-kitchens.com [skip ci]" || echo "nothing new"
-          git push
-      - name: Build
-        if: ${{ hashFiles('scripts/build.mjs') != '' }}
-        run: node scripts/build.mjs
-      - name: Send to HQ
-        if: ${{ hashFiles('scripts/build.mjs') != '' }}
+      - name: Build each site and send it to HQ
         env:
           SITES_DEPLOY_KEY: ${{ secrets.SITES_DEPLOY_KEY }}
-        run: node scripts/deploy-hq.mjs
+          ONLY: ${{ inputs.site }}
+          REFRESH: ${{ inputs.refresh }}
+        run: |
+          set -e
+          git config user.name "client-sites-bot"
+          git config user.email "actions@users.noreply.github.com"
+          for dir in */; do
+            dir="${dir%/}"
+            [ -f "$dir/content/site.json" ] || continue
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$dir" ]; then continue; fi
+            echo "::group::$dir"
+            cd "$dir"
+            if [ -f scripts/fetch-content.mjs ] && { [ ! -f content/images.json ] || [ "$REFRESH" = "true" ]; }; then
+              NODE_PATH=../node_modules node scripts/fetch-content.mjs
+              cd .. && git add "$dir" && (git commit -m "$dir: content from the client's current site [skip ci]" && git push) || echo "nothing new"; cd "$dir"
+            fi
+            node scripts/build.mjs
+            node scripts/deploy-hq.mjs
+            cd ..
+            echo "::endgroup::"
+          done
