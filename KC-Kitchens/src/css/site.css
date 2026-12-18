@@ -119,7 +119,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .go .hero-media img { transform: scale(1); }
 .hero-copy { --mw: clamp(220px, 31vw, 600px); position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(var(--head) + clamp(24px, 9vh, 120px)); }
 .hero-mono { width: var(--mw); aspect-ratio: 800 / 536; background: #fff; opacity: 0; -webkit-mask: url(../img/kc-mark.png) left bottom / contain no-repeat; mask: url(../img/kc-mark.png) left bottom / contain no-repeat; clip-path: inset(100% 0 0 0); transform: translateY(30px); filter: drop-shadow(0 2px 30px rgba(0, 0, 0, 0.05)); }
-.go .hero-mono { transition: opacity 1.2s var(--ease) 0.15s, clip-path 1.4s var(--ease-io) 0.15s, transform 1.6s var(--ease) 0.15s; opacity: 0.94; clip-path: inset(0 0 0 0); transform: none; }
+.go .hero-mono { transition: opacity 1.2s var(--ease) 0.15s, clip-path 1.4s var(--ease-io) 0.15s, transform 1.6s var(--ease) 0.15s; opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+/* the KC's colour and shadow live on the wrapper, so a shadow isn't cut away by the letter mask */
+.hero-mono-wrap { width: var(--mw); filter: drop-shadow(0 6px 22px rgba(30, 20, 12, 0.42)) drop-shadow(0 1px 2px rgba(30, 20, 12, 0.35)); }
 /* the words overlap the bottom of the KC by a sixth of its height (under a fifth, as Dean asked) */
 .hero-title { position: relative; margin: calc(var(--mw) * -0.67 / 6) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.22em; }
 .hero-caps { font: 800 clamp(38px, 6.15vw, 118px)/0.9 var(--grot); letter-spacing: -0.035em; text-transform: uppercase; background: linear-gradient(90deg, #120f0d 0%, #2a211a 40%, #6e5238 70%, #9c7a52 100%); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
@@ -144,6 +146,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .hero-sub { color: var(--ink); text-shadow: 0 0 14px rgba(246, 242, 236, 0.95), 0 0 2px rgba(246, 242, 236, 0.9); }
   .hero-btns .arrow-link { color: var(--ink); text-shadow: 0 0 14px rgba(246, 242, 236, 0.95); }
   .hero-scroll { display: none; }
+}
+
+/* portrait tablets (iPad, Galaxy Tab, an open Fold): the phone layout, scaled up, so nothing sits small at the top */
+@media (min-width: 600px) and (max-width: 1180px) and (orientation: portrait) {
+  .hero-sub { color: var(--ink); font-size: clamp(20px, 2.6vw, 26px); text-shadow: 0 0 16px rgba(246, 242, 236, 0.95), 0 0 2px rgba(246, 242, 236, 0.9); }
+  .hero-btns .arrow-link { color: var(--ink); text-shadow: 0 0 14px rgba(246, 242, 236, 0.95); }
+  .hero-btns .btn { height: 60px; padding: 0 34px; font-size: 14px; }
+  .ph-title { font-size: clamp(56px, 10vw, 110px); }
+  .ph-lede { font-size: 20px; max-width: 620px; }
 }
 
 /* ---------- sheets: the page slides up over the sticky hero with a rounded top (after Kultus) ---------- */

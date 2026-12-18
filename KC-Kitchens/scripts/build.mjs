@@ -170,7 +170,7 @@ pages['index.html'] = {
 <section class="hero" data-hero>
   <div class="hero-media" data-hero-img>${img(HERO, 'A calm bathroom with a sunken bath, oak floor and a lake view', { eager: true, sizes: '100vw' })}</div>
   <div class="hero-copy wrap">
-    <div class="hero-mono" data-hero-part role="img" aria-label="KC"></div>
+    <div class="hero-mono-wrap" data-hero-part><div class="hero-mono" role="img" aria-label="KC"></div></div>
     <h1 class="hero-title">
       <span class="sr">Spaces made for living: KC Kitchens &amp; Bathrooms</span>
       <span class="hero-caps lines" data-hero-part aria-hidden="true"><span class="ln"><span>Spaces made for</span></span></span>
